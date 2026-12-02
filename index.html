@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laiba Anwar — Creative Universe Portfolio</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif) + Space Grotesk + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            voidBlack: '#07080B',
+            champagne: '#E8DFC8',
+            warmGold: '#D6C499',
+            mistGray: '#9CA3AF',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #07080B;
+      color: #F3EFE6;
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 3D Universe Canvas */
+    #universe-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Atmospheric Vignette & Mist Overlay */
+    .cosmic-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(232, 223, 200, 0.04) 0%, rgba(7, 8, 11, 0.72) 78%, rgba(4, 5, 7, 0.94) 100%);
+    }
+
+    /* Scrollable Story Container */
+    .scroll-track {
+      position: relative;
+      z-index: 10;
+    }
+
+    .scene-section {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding: 5.5rem 1.5rem;
+    }
+
+    /* Glass Monolith Card */
+    .cosmic-card {
+      background: linear-gradient(145deg, rgba(18, 20, 26, 0.76) 0%, rgba(10, 11, 15, 0.88) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(232, 223, 200, 0.16);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .cosmic-card:hover {
+      border-color: rgba(232, 223, 200, 0.42);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), 0 0 28px rgba(214, 196, 153, 0.12);
+    }
+
+    /* Glowing Gold Pill */
+    .chip-pill {
+      background: rgba(232, 223, 200, 0.07);
+      border: 1px solid rgba(232, 223, 200, 0.2);
+      color: #E8DFC8;
+      transition: all 0.25s ease;
+    }
+
+    .chip-pill:hover, .chip-pill.active {
+      background: rgba(232, 223, 200, 0.18);
+      border-color: #E8DFC8;
+      box-shadow: 0 0 16px rgba(232, 223, 200, 0.2);
+    }
+
+    /* Subtle Fade-In Animation for Sections */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07080B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(232, 223, 200, 0.3);
+      border-radius: 999px;
+    }
+
+    @media print {
+      #universe-canvas, .cosmic-vignette, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-champagne selection:text-voidBlack">
+
+  <!-- 3D COSMIC UNIVERSE CANVAS -->
+  <canvas id="universe-canvas"></canvas>
+  <div class="cosmic-vignette"></div>
+
+  <!-- MINIMAL TOP NAVIGATION BAR (Matching Video's "L." Monogram + Right Links) -->
+  <header class="no-print fixed top-0 left-0 right-0 z-40 px-5 sm:px-10 py-5 flex items-center justify-between pointer-events-none">
+    <a href="#scene-hero" class="pointer-events-auto font-serif italic font-bold text-2xl sm:text-3xl tracking-wider text-champagne hover:text-white transition drop-shadow">
+      L.
+    </a>
+
+    <nav class="pointer-events-auto flex items-center gap-3 sm:gap-7 text-[11px] sm:text-xs font-mono tracking-widest uppercase text-stone-300 bg-black/35 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
+      <a href="#scene-about" class="hover:text-champagne transition">About</a>
+      <a href="#scene-toolkit" class="hover:text-champagne transition">Toolkit</a>
+      <a href="#scene-numbers" class="hover:text-champagne transition">Numbers</a>
+      <a href="#scene-journey" class="hover:text-champagne transition">Journey</a>
+      <a href="#scene-contact" class="hover:text-champagne transition">Contact</a>
+      <button onclick="openCvModal()" class="text-champagne font-semibold hover:underline cursor-pointer">
+        [CV]
+      </button>
+    </nav>
+  </header>
+
+  <!-- RIGHT VERTICAL CHAPTER INDICATOR -->
+  <aside class="no-print fixed right-4 sm:right-7 top-1/2 -translate-y-1/2 z-30 hidden md:flex flex-col items-center gap-3">
+    <a href="#scene-hero" data-dot="0" class="nav-dot w-2 h-2 rounded-full bg-champagne scale-125 transition-all" title="Universe Intro"></a>
+    <a href="#scene-about" data-dot="1" class="nav-dot w-2 h-2 rounded-full bg-white/25 hover:bg-champagne/70 transition-all" title="About & Role"></a>
+    <a href="#scene-toolkit" data-dot="2" class="nav-dot w-2 h-2 rounded-full bg-white/25 hover:bg-champagne/70 transition-all" title="The Toolkit"></a>
+    <a href="#scene-numbers" data-dot="3" class="nav-dot w-2 h-2 rounded-full bg-white/25 hover:bg-champagne/70 transition-all" title="By the Numbers"></a>
+    <a href="#scene-journey" data-dot="4" class="nav-dot w-2 h-2 rounded-full bg-white/25 hover:bg-champagne/70 transition-all" title="The Journey"></a>
+    <a href="#scene-credentials" data-dot="5" class="nav-dot w-2 h-2 rounded-full bg-white/25 hover:bg-champagne/70 transition-all" title="Credentials"></a>
+    <a href="#scene-contact" data-dot="6" class="nav-dot w-2 h-2 rounded-full bg-white/25 hover:bg-champagne/70 transition-all" title="Contact"></a>
+  </aside>
+
+  <!-- SCROLLABLE UNIVERSE CHAPTERS -->
+  <main class="scroll-track">
+
+    <!-- =========================================================
+         CHAPTER 01: PARTICLE MORPH HERO ("PORTFOLIO" -> "LAIBA ANWAR")
+    ========================================================= -->
+    <section id="scene-hero" data-scene="0" class="scene-section flex-col justify-between text-center">
+      <div class="mt-10 sm:mt-14">
+        <span class="font-mono text-[10px] sm:text-xs tracking-[0.35em] uppercase text-champagne/80">
+          01 // INTERACTIVE PORTFOLIO UNIVERSE
+        </span>
+      </div>
+
+      <!-- Center space lets the 3D Particle Cloud ("PORTFOLIO" <-> "LAIBA ANWAR") shine clearly -->
+      <div class="my-auto pt-44 sm:pt-56 flex flex-col items-center">
+        <div class="inline-flex items-center gap-2 p-1 rounded-full bg-white/5 border border-white/15 backdrop-blur-md mb-5">
+          <button id="btnMorphPortfolio" onclick="setParticleWord('PORTFOLIO')" class="px-3.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-champagne text-voidBlack font-semibold transition cursor-pointer">
+            Portfolio
+          </button>
+          <button id="btnMorphName" onclick="setParticleWord('LAIBA ANWAR')" class="px-3.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider text-stone-300 hover:text-white transition cursor-pointer">
+            Laiba Anwar
+          </button>
+        </div>
+
+        <p class="font-serif italic text-xl sm:text-2xl text-stone-200 max-w-xl">
+          Graphic Designer • Web Developer • Computer Educator
+        </p>
+      </div>
+
+      <!-- Bottom Hero Metadata Bar matching Video Frame 0:05 -->
+      <div class="w-full max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10 pt-5 text-left">
+        <div>
+          <span class="font-mono text-[10px] tracking-[0.25em] uppercase text-stone-400 block">
+            CHAPTER // 01 — IDENTITY
+          </span>
+          <span class="text-sm sm:text-base font-medium text-champagne">
+            Graphic Designer & Web Developer
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs font-mono text-stone-300">
+          <span class="animate-bounce text-champagne">↓</span>
+          <span>SCROLL TO EXPLORE UNIVERSE</span>
+        </div>
+
+        <div class="text-right">
+          <span class="font-mono text-[10px] tracking-[0.25em] uppercase text-stone-400 block">
+            BASED IN PAKISTAN
+          </span>
+          <span class="text-sm font-mono text-champagne">BSCS • 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 02: ORBITAL GOLDEN RING & EDITORIAL STATEMENT (0:07)
+    ========================================================= -->
+    <section id="scene-about" data-scene="1" class="scene-section justify-center">
+      <div class="max-w-4xl mx-auto text-center reveal-item">
+        <span class="font-mono text-[11px] tracking-[0.35em] uppercase text-champagne/75 block mb-6">
+          02 // PROFESSIONAL SUMMARY
+        </span>
+
+        <!-- Editorial Mixed Serif + Italic Headline matching Video Frame 0:07 -->
+        <h1 class="text-2xl sm:text-4xl md:text-[2.85rem] leading-[1.22] font-normal text-stone-100 tracking-tight">
+          I design and build
+          <span class="font-serif italic text-champagne font-semibold">creative visual identities,</span>
+          responsive web experiences, and
+          <span class="font-serif italic text-champagne font-semibold">engaging technical education.</span>
+        </h1>
+
+        <p class="mt-6 text-xs sm:text-sm md:text-base text-stone-300/90 max-w-2xl mx-auto leading-relaxed">
+          A dedicated, creative, and hardworking professional with <strong class="text-champagne">2 years of experience in Graphic Designing</strong> and <strong class="text-champagne">1 year of experience in Teaching and Web Development</strong>. Proficient in Microsoft Office, Blender, C++, and Python.
+        </p>
+
+        <!-- Three Minimalist Metrics Row matching Video Frame 0:08 ("8.92 | 1230+ | 08") -->
+        <div class="mt-10 pt-8 border-t border-white/15 grid grid-cols-3 gap-4 max-w-xl mx-auto">
+          <div>
+            <div class="text-2xl sm:text-4xl font-semibold text-white tracking-tight">02+</div>
+            <div class="font-mono text-[10px] sm:text-[11px] tracking-widest uppercase text-stone-400 mt-1">
+              Yrs Graphic Design
+            </div>
+          </div>
+          <div class="border-x border-white/15">
+            <div class="text-2xl sm:text-4xl font-semibold text-champagne tracking-tight">01+</div>
+            <div class="font-mono text-[10px] sm:text-[11px] tracking-widest uppercase text-stone-400 mt-1">
+              Yr Web Dev
+            </div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-4xl font-semibold text-white tracking-tight">01+</div>
+            <div class="font-mono text-[10px] sm:text-[11px] tracking-widest uppercase text-stone-400 mt-1">
+              Yr Teaching
+            </div>
+          </div>
+        </div>
+
+        <!-- Core Strengths Pills -->
+        <div class="mt-8 flex flex-wrap justify-center gap-2">
+          <span class="chip-pill px-3 py-1 rounded-full text-xs font-mono">Creative & Innovative</span>
+          <span class="chip-pill px-3 py-1 rounded-full text-xs font-mono">Quick Learner</span>
+          <span class="chip-pill px-3 py-1 rounded-full text-xs font-mono">Hardworking & Dedicated</span>
+          <span class="chip-pill px-3 py-1 rounded-full text-xs font-mono">Teamwork & Leadership</span>
+          <span class="chip-pill px-3 py-1 rounded-full text-xs font-mono">Time Management</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 03: THE TOOLKIT — 3D CONSTELLATION NETWORK (0:17)
+    ========================================================= -->
+    <section id="scene-toolkit" data-scene="2" class="scene-section">
+      <div class="max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-8 items-center reveal-item">
+        <!-- Left Interactive Category List matching Video Frame 0:18 -->
+        <div class="lg:col-span-5 cosmic-card rounded-3xl p-6 sm:p-8">
+          <span class="font-mono text-[10px] tracking-[0.3em] uppercase text-champagne/80 block mb-2">
+            03 // SKILLS CONSTELLATION
+          </span>
+          <h2 class="font-serif italic text-4xl sm:text-5xl text-white mb-6">
+            The Toolkit
+          </h2>
+
+          <div class="space-y-2.5" id="toolkitTabs">
+            <button onclick="selectToolkitCategory('design', this)" class="toolkit-tab active w-full flex items-center justify-between px-4 py-3 rounded-xl bg-champagne/15 border border-champagne/50 text-left transition cursor-pointer">
+              <div>
+                <span class="font-mono text-[11px] text-champagne mr-3">01</span>
+                <span class="font-semibold text-sm text-white">Graphic Design & 3D</span>
+              </div>
+              <span class="font-mono text-xs text-champagne">→</span>
+            </button>
+
+            <button onclick="selectToolkitCategory('web', this)" class="toolkit-tab w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/5 border border-white/10 hover:border-champagne/40 text-left transition cursor-pointer">
+              <div>
+                <span class="font-mono text-[11px] text-stone-400 mr-3">02</span>
+                <span class="font-semibold text-sm text-stone-200">Web & Programming</span>
+              </div>
+              <span class="font-mono text-xs text-stone-400">→</span>
+            </button>
+
+            <button onclick="selectToolkitCategory('office', this)" class="toolkit-tab w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/5 border border-white/10 hover:border-champagne/40 text-left transition cursor-pointer">
+              <div>
+                <span class="font-mono text-[11px] text-stone-400 mr-3">03</span>
+                <span class="font-semibold text-sm text-stone-200">Office & Productivity</span>
+              </div>
+              <span class="font-mono text-xs text-stone-400">→</span>
+            </button>
+
+            <button onclick="selectToolkitCategory('teaching', this)" class="toolkit-tab w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/5 border border-white/10 hover:border-champagne/40 text-left transition cursor-pointer">
+              <div>
+                <span class="font-mono text-[11px] text-stone-400 mr-3">04</span>
+                <span class="font-semibold text-sm text-stone-200">Teaching & Languages</span>
+              </div>
+              <span class="font-mono text-xs text-stone-400">→</span>
+            </button>
+          </div>
+
+          <!-- Active Skills Detail Box -->
+          <div id="toolkitDetailBox" class="mt-6 pt-5 border-t border-white/10">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-champagne mb-2.5" id="toolkitDetailTitle">
+              GRAPHIC DESIGN & 3D MODELING
+            </p>
+            <div id="toolkitDetailChips" class="flex flex-wrap gap-2">
+              <span class="chip-pill px-3 py-1 rounded-lg text-xs">Graphic Designing</span>
+              <span class="chip-pill px-3 py-1 rounded-lg text-xs">Blender 3D</span>
+              <span class="chip-pill px-3 py-1 rounded-lg text-xs">Social Media Posters</span>
+              <span class="chip-pill px-3 py-1 rounded-lg text-xs">Visual Branding</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Transparent Space for 3D Polyhedral Constellation Sphere -->
+        <div class="lg:col-span-7 flex flex-col items-center lg:items-end justify-center text-center lg:text-right pointer-events-none min-h-[260px]">
+          <div class="bg-black/40 backdrop-blur-md border border-white/10 rounded-2xl px-4 py-2.5 inline-block">
+            <span class="font-mono text-[11px] text-champagne">
+              ✦ Interactive 3D Skill Nodes — Move cursor to rotate constellation
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 04: BY THE NUMBERS — 3D GLOWING MONOLITH BARS (0:20)
+    ========================================================= -->
+    <section id="scene-numbers" data-scene="3" class="scene-section">
+      <div class="max-w-6xl mx-auto w-full reveal-item">
+        <div class="mb-10">
+          <span class="font-mono text-[10px] tracking-[0.3em] uppercase text-champagne/80 block mb-2">
+            04 // EXPERIENCE & IMPACT
+          </span>
+          <h2 class="font-serif italic text-4xl sm:text-6xl text-white">
+            By the Numbers
+          </h2>
+        </div>
+
+        <!-- 4 Glowing Vertical Pillars matching Video Frame 0:20 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-end pt-4">
+          <!-- Pillar 1 -->
+          <div class="cosmic-card rounded-2xl p-6 border-t-2 border-t-champagne flex flex-col justify-between h-64">
+            <div>
+              <span class="font-mono text-3xl sm:text-4xl font-bold text-white">2 Yrs</span>
+              <span class="block font-mono text-[11px] uppercase tracking-widest text-champagne mt-1">
+                Graphic Designing
+              </span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed">
+              Commercial posters, brand assets, promotional social media campaigns & visual storytelling.
+            </p>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div class="cosmic-card rounded-2xl p-6 border-t-2 border-t-champagne flex flex-col justify-between h-72">
+            <div>
+              <span class="font-mono text-3xl sm:text-4xl font-bold text-champagne">1 Yr</span>
+              <span class="block font-mono text-[11px] uppercase tracking-widest text-white mt-1">
+                Web Development
+              </span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed">
+              Modern responsive web interfaces, clean frontend architecture & software engineering fundamentals.
+            </p>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div class="cosmic-card rounded-2xl p-6 border-t-2 border-t-champagne flex flex-col justify-between h-60">
+            <div>
+              <span class="font-mono text-3xl sm:text-4xl font-bold text-white">1 Yr</span>
+              <span class="block font-mono text-[11px] uppercase tracking-widest text-champagne mt-1">
+                Professional Teaching
+              </span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed">
+              Effective computer science & digital literacy instruction with strong communication skills.
+            </p>
+          </div>
+
+          <!-- Pillar 4 -->
+          <div class="cosmic-card rounded-2xl p-6 border-t-2 border-t-champagne flex flex-col justify-between h-68">
+            <div>
+              <span class="font-mono text-3xl sm:text-4xl font-bold text-champagne">10+</span>
+              <span class="block font-mono text-[11px] uppercase tracking-widest text-white mt-1">
+                Core Tech & Design Tools
+              </span>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed">
+              Blender, C++, Python, MS Word, Excel, PowerPoint & COTHM certified design workflows.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 05: THE JOURNEY — GLOWING TUNNEL PORTALS (0:22 - 0:27)
+    ========================================================= -->
+    <section id="scene-journey" data-scene="4" class="scene-section">
+      <div class="max-w-6xl mx-auto w-full reveal-item">
+        <div class="mb-10">
+          <span class="font-mono text-[10px] tracking-[0.3em] uppercase text-champagne/80 block mb-2">
+            05 // EDUCATION & CAREER TIMELINE
+          </span>
+          <h2 class="font-serif italic text-4xl sm:text-6xl text-white">
+            The Journey
+          </h2>
+        </div>
+
+        <!-- Horizontal Milestone Cards echoing the Video's Glowing Rectangular Portal Frames -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Milestone 1: Matriculation -->
+          <div class="cosmic-card rounded-2xl p-6 relative overflow-hidden group">
+            <div class="absolute inset-0 border border-champagne/25 rounded-2xl pointer-events-none group-hover:border-champagne/70 transition"></div>
+            <span class="font-mono text-[11px] tracking-widest uppercase text-champagne">MILESTONE // 01</span>
+            <h3 class="font-serif italic text-3xl text-white mt-2">Matriculation</h3>
+            <p class="text-xs font-semibold text-champagne mt-1">Scholar Public School</p>
+            <p class="text-xs text-stone-400 mt-4 leading-relaxed">
+              Built strong academic foundations in science, mathematics, and basic computer operations.
+            </p>
+          </div>
+
+          <!-- Milestone 2: Intermediate -->
+          <div class="cosmic-card rounded-2xl p-6 relative overflow-hidden group">
+            <div class="absolute inset-0 border border-champagne/25 rounded-2xl pointer-events-none group-hover:border-champagne/70 transition"></div>
+            <span class="font-mono text-[11px] tracking-widest uppercase text-champagne">MILESTONE // 02</span>
+            <h3 class="font-serif italic text-3xl text-white mt-2">Intermediate (FSc)</h3>
+            <p class="text-xs font-semibold text-champagne mt-1">Punjab College</p>
+            <p class="text-xs text-stone-400 mt-4 leading-relaxed">
+              Completed pre-engineering / science studies with analytical problem-solving focus.
+            </p>
+          </div>
+
+          <!-- Milestone 3: BSCS -->
+          <div class="cosmic-card rounded-2xl p-6 relative overflow-hidden group">
+            <div class="absolute inset-0 border border-champagne/25 rounded-2xl pointer-events-none group-hover:border-champagne/70 transition"></div>
+            <span class="font-mono text-[11px] tracking-widest uppercase text-champagne">MILESTONE // 03</span>
+            <h3 class="font-serif italic text-3xl text-white mt-2">BSCS Degree</h3>
+            <p class="text-xs font-semibold text-champagne mt-1">Bachelor of Science in Computer Science</p>
+            <p class="text-xs text-stone-400 mt-4 leading-relaxed">
+              Specialized in Software Engineering, C++, Python, Web Development & Computer Systems.
+            </p>
+          </div>
+
+          <!-- Milestone 4: Professional Career -->
+          <div class="cosmic-card rounded-2xl p-6 relative overflow-hidden group border-champagne/40">
+            <div class="absolute inset-0 border border-champagne/40 rounded-2xl pointer-events-none group-hover:border-champagne transition"></div>
+            <span class="font-mono text-[11px] tracking-widest uppercase text-champagne">CURRENT // 2026</span>
+            <h3 class="font-serif italic text-3xl text-champagne mt-2">Multi-Disciplinary</h3>
+            <p class="text-xs font-semibold text-white mt-1">Designer • Developer • Educator</p>
+            <p class="text-xs text-stone-300 mt-4 leading-relaxed">
+              2 Yrs Graphic Designing, 1 Yr Web Development & 1 Yr Teaching experience ready for new opportunities.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 06: CREDENTIALS & CERTIFICATIONS MONOLITHS (0:28)
+    ========================================================= -->
+    <section id="scene-credentials" data-scene="5" class="scene-section justify-center">
+      <div class="max-w-5xl mx-auto w-full text-center reveal-item">
+        <span class="font-mono text-[10px] tracking-[0.35em] uppercase text-champagne/80 block mb-2">
+          06 // VERIFIED CREDENTIALS
+        </span>
+        <h2 class="font-serif italic text-4xl sm:text-6xl text-white mb-10">
+          Certifications & Languages
+        </h2>
+
+        <!-- Floating Monolith Cards matching Video Frame 0:29 -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 text-left">
+          <div class="cosmic-card rounded-2xl p-6 flex flex-col justify-between min-h-[210px] hover:-translate-y-2">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-champagne">CERTIFICATE</span>
+            <div>
+              <h3 class="text-base font-bold text-white">Graphic Designer Student</h3>
+              <p class="text-xs text-champagne mt-1 font-mono">COTHM</p>
+            </div>
+          </div>
+
+          <div class="cosmic-card rounded-2xl p-6 flex flex-col justify-between min-h-[210px] hover:-translate-y-2">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-champagne">DEGREE</span>
+            <div>
+              <h3 class="text-base font-bold text-white">BS Computer Science</h3>
+              <p class="text-xs text-stone-400 mt-1 font-mono">Software Engineering</p>
+            </div>
+          </div>
+
+          <div class="cosmic-card rounded-2xl p-6 flex flex-col justify-between min-h-[210px] hover:-translate-y-2">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-champagne">SPOKEN LANGUAGES</span>
+            <div>
+              <h3 class="text-base font-bold text-white">English & Urdu</h3>
+              <p class="text-xs text-stone-400 mt-1 font-mono">Fluent Communication</p>
+            </div>
+          </div>
+
+          <div class="cosmic-card rounded-2xl p-6 flex flex-col justify-between min-h-[210px] hover:-translate-y-2">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-champagne">PROGRAMMING</span>
+            <div>
+              <h3 class="text-base font-bold text-white">C++ & Python</h3>
+              <p class="text-xs text-stone-400 mt-1 font-mono">Blender & MS Office</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 07: COSMIC MOON CONTACT & RECRUITER PORTAL (0:31)
+    ========================================================= -->
+    <section id="scene-contact" data-scene="6" class="scene-section flex-col justify-between">
+      <div class="max-w-5xl mx-auto w-full my-auto reveal-item">
+        <div class="cosmic-card rounded-3xl p-7 sm:p-12 grid lg:grid-cols-12 gap-8 items-center">
+          <!-- Left Contact Details -->
+          <div class="lg:col-span-6 space-y-5">
+            <span class="font-mono text-[10px] tracking-[0.35em] uppercase text-champagne">
+              07 // INITIATE TRANSMISSION
+            </span>
+            <h2 class="font-serif italic text-4xl sm:text-5xl text-white leading-tight">
+              Let's Build Something Extraordinary.
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+              Available for Graphic Designing, Web Development, and Teaching opportunities. Reach out directly via phone, email, or download my full CV.
+            </p>
+
+            <div class="space-y-3 pt-2">
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/5 border border-white/10">
+                <div>
+                  <span class="font-mono text-[10px] uppercase text-stone-400 block">Phone / WhatsApp</span>
+                  <span class="font-mono text-sm text-white font-semibold">03285597826</span>
+                </div>
+                <button onclick="copyText('03285597826', 'Phone Number')" class="px-3 py-1.5 rounded-lg bg-champagne/15 hover:bg-champagne hover:text-voidBlack text-champagne text-xs font-mono transition cursor-pointer">
+                  Copy
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/5 border border-white/10 gap-2">
+                <div class="min-w-0">
+                  <span class="font-mono text-[10px] uppercase text-stone-400 block">Email Address</span>
+                  <span class="font-mono text-xs sm:text-sm text-white font-semibold truncate block">amjadanwar89890@gmail.com</span>
+                </div>
+                <button onclick="copyText('amjadanwar89890@gmail.com', 'Email Address')" class="px-3 py-1.5 rounded-lg bg-champagne/15 hover:bg-champagne hover:text-voidBlack text-champagne text-xs font-mono shrink-0 transition cursor-pointer">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="openCvModal()" class="px-5 py-2.5 rounded-xl bg-champagne text-voidBlack font-semibold text-xs tracking-wider uppercase hover:bg-white transition cursor-pointer">
+                View Printable CV
+              </button>
+              <span class="px-4 py-2.5 rounded-xl border border-white/15 text-xs font-mono text-stone-400">
+                Reference: Available upon request
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Quick Inquiry Form -->
+          <div class="lg:col-span-6 bg-black/45 border border-white/10 rounded-2xl p-6">
+            <h3 class="font-mono text-xs uppercase tracking-widest text-champagne mb-4">
+              Send Direct Message
+            </h3>
+            <form onsubmit="handleContactSubmit(event)" class="space-y-3.5">
+              <div>
+                <label class="block font-mono text-[11px] text-stone-400 mb-1">Your Name / Organization</label>
+                <input type="text" id="senderName" required placeholder="e.g. Creative Studio / HR Manager" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-champagne" />
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] text-stone-400 mb-1">Your Email</label>
+                <input type="email" id="senderEmail" required placeholder="recruiter@company.com" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-champagne" />
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] text-stone-400 mb-1">Opportunity / Message</label>
+                <textarea id="senderMsg" rows="3" required placeholder="Tell me about the Graphic Design, Web Dev, or Teaching role..." class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-stone-500 focus:outline-none focus:border-champagne"></textarea>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-champagne hover:bg-white text-voidBlack font-bold text-xs uppercase tracking-widest transition cursor-pointer">
+                Transmit Message →
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Footer Strip matching Video Frame 0:31 -->
+      <footer class="w-full max-w-6xl mx-auto pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-stone-400">
+        <span>LAIBA ANWAR // PORTFOLIO UNIVERSE</span>
+        <span>03285597826 • amjadanwar89890@gmail.com</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- TOAST MESSAGE BOX -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-champagne text-voidBlack px-5 py-3 rounded-xl shadow-2xl text-xs font-mono font-bold flex items-center gap-2">
+      <span>✦</span>
+      <span id="toastText">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- PRINTABLE CV MODAL -->
+  <div id="cvModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="bg-[#111319] border border-champagne/30 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-10 relative text-stone-100 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-5">
+        <div>
+          <h3 class="font-serif italic text-3xl sm:text-4xl text-champagne">LAIBA ANWAR</h3>
+          <p class="text-xs font-mono text-stone-400 mt-1">Graphic Designer • Web Developer • Educator</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-champagne text-voidBlack text-xs font-mono font-bold hover:bg-white cursor-pointer">
+            Print / PDF
+          </button>
+          <button onclick="closeCvModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm">
+        <div class="flex flex-wrap gap-4 p-3 rounded-xl bg-white/5 border border-white/10 font-mono text-xs text-champagne">
+          <span>Phone: 03285597826</span>
+          <span>Email: amjadanwar89890@gmail.com</span>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-champagne uppercase text-xs tracking-wider mb-1">Professional Summary</h4>
+          <p class="leading-relaxed text-stone-300">
+            A dedicated, creative, and hardworking professional with experience in Teaching, Graphic Designing, and Web Development. Having 2 years of experience in Graphic Designing and 1 year of experience in Teaching and Web Development. Skilled in creating attractive designs, developing websites, and providing effective teaching. Proficient in Microsoft Office, Blender, C++, and Python. A quick learner with strong communication, creativity, and problem-solving abilities.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <h4 class="font-mono text-champagne uppercase text-xs tracking-wider mb-1">Education</h4>
+            <ul class="space-y-1 list-disc list-inside text-stone-300">
+              <li><strong class="text-white">BSCS:</strong> Bachelor of Science in Computer Science</li>
+              <li><strong class="text-white">Intermediate (FSc):</strong> Punjab College</li>
+              <li><strong class="text-white">Matriculation:</strong> Scholar Public School</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-mono text-champagne uppercase text-xs tracking-wider mb-1">Professional Experience</h4>
+            <ul class="space-y-1 list-disc list-inside text-stone-300">
+              <li><strong class="text-white">Graphic Designing:</strong> 2 Years of Experience</li>
+              <li><strong class="text-white">Teaching:</strong> 1 Year of Experience</li>
+              <li><strong class="text-white">Web Development:</strong> 1 Year of Experience</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <h4 class="font-mono text-champagne uppercase text-xs tracking-wider mb-1">Computer & Technical Skills</h4>
+            <p class="text-stone-300">Web Development, Graphic Designing, Software Engineering, Professional Teaching, Microsoft Word, Microsoft Excel, Microsoft PowerPoint, Blender, C++, Python, Basic Computer Operations.</p>
+          </div>
+          <div>
+            <h4 class="font-mono text-champagne uppercase text-xs tracking-wider mb-1">Certificates & Languages</h4>
+            <p class="text-stone-300"><strong class="text-white">Certificate:</strong> Graphic Designer Student – COTHM</p>
+            <p class="text-stone-300 mt-1"><strong class="text-white">Languages:</strong> English, Urdu, C++, Python</p>
+            <p class="text-stone-300 mt-1"><strong class="text-white">Reference:</strong> Available upon request.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       THREE.JS 3D UNIVERSE ENGINE + UI INTERACTIVITY
+  ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. UI & TOOLKIT INTERACTIVITY
+    // ---------------------------------------------------------
+    const toolkitData = {
+      design: {
+        title: 'GRAPHIC DESIGN & 3D MODELING',
+        skills: ['Graphic Designing', 'Blender 3D', 'Social Media Posters', 'Brand Visuals', 'Typography & Layout']
+      },
+      web: {
+        title: 'WEB DEVELOPMENT & PROGRAMMING',
+        skills: ['Web Development', 'Software Engineering', 'C++', 'Python', 'Responsive UI Design']
+      },
+      office: {
+        title: 'MICROSOFT OFFICE & IT OPERATIONS',
+        skills: ['Microsoft Word', 'Microsoft Excel', 'Microsoft PowerPoint', 'Basic Computer Operations']
+      },
+      teaching: {
+        title: 'PROFESSIONAL TEACHING & LANGUAGES',
+        skills: ['Professional Teaching', 'English', 'Urdu', 'C++ Instruction', 'Python Fundamentals']
+      }
+    };
+
+    function selectToolkitCategory(key, btn) {
+      document.querySelectorAll('.toolkit-tab').forEach(el => {
+        el.classList.remove('active', 'bg-champagne/15', 'border-champagne/50');
+        el.classList.add('bg-white/5', 'border-white/10');
+      });
+      btn.classList.add('active', 'bg-champagne/15', 'border-champagne/50');
+      btn.classList.remove('bg-white/5', 'border-white/10');
+
+      const info = toolkitData[key];
+      document.getElementById('toolkitDetailTitle').textContent = info.title;
+      document.getElementById('toolkitDetailChips').innerHTML = info.skills
+        .map(s => `<span class="chip-pill px-3 py-1 rounded-lg text-xs">${s}</span>`)
+        .join('');
+    }
+
+    function openCvModal() {
+      const m = document.getElementById('cvModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeCvModal() {
+      const m = document.getElementById('cvModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    function copyText(val, label) {
+      const temp = document.createElement('input');
+      temp.value = val;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`${label} (${val}) copied!`);
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('senderName').value.trim();
+      showToast(`Transmission sent! Thank you, ${name}.`);
+      e.target.reset();
+    }
+
+    // ---------------------------------------------------------
+    // 2. THREE.JS 3D UNIVERSE SCENE (Stars, Fog Plane, Particle Morph Text, Ring, Constellation, Tunnel, Moon)
+    // ---------------------------------------------------------
+    let scene, camera, renderer;
+    let morphParticles, morphGeometry, targetPositions, currentPositions;
+    let ringGroup, constellationGroup, tunnelGroup, moonMesh;
+    let mouseX = 0, mouseY = 0;
+    let currentSceneIndex = 0;
+    let currentWord = 'PORTFOLIO';
+
+    function sampleTextPoints(text, count) {
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = 1024;
+      offCanvas.height = 256;
+      const ctx = offCanvas.getContext('2d');
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const fontSize = text.length > 9 ? 112 : 148;
+      ctx.font = `800 ${fontSize}px "Space Grotesk", sans-serif`;
+      ctx.fillText(text, offCanvas.width / 2, offCanvas.height / 2);
+
+      const imgData = ctx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
+      const validPixels = [];
+      for (let y = 0; y < offCanvas.height; y += 3) {
+        for (let x = 0; x < offCanvas.width; x += 3) {
+          const idx = (y * offCanvas.width + x) * 4;
+          if (imgData[idx] > 128) {
+            validPixels.push({
+              x: (x - offCanvas.width / 2) * 0.024,
+              y: -(y - offCanvas.height / 2) * 0.024 + 1.2
+            });
+          }
+        }
+      }
+
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        if (validPixels.length > 0) {
+          const p = validPixels[i % validPixels.length];
+          positions[i * 3] = p.x + (Math.random() - 0.5) * 0.14;
+          positions[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.14;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 0.45;
+        } else {
+          positions[i * 3] = (Math.random() - 0.5) * 16;
+          positions[i * 3 + 1] = (Math.random() - 0.5) * 8;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+        }
+      }
+      return positions;
+    }
+
+    function setParticleWord(word) {
+      currentWord = word;
+      if (morphGeometry) {
+        targetPositions = sampleTextPoints(word, 3600);
+      }
+      const btnP = document.getElementById('btnMorphPortfolio');
+      const btnN = document.getElementById('btnMorphName');
+      if (btnP && btnN) {
+        if (word === 'PORTFOLIO') {
+          btnP.className = 'px-3.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-champagne text-voidBlack font-semibold transition cursor-pointer';
+          btnN.className = 'px-3.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider text-stone-300 hover:text-white transition cursor-pointer';
+        } else {
+          btnN.className = 'px-3.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-champagne text-voidBlack font-semibold transition cursor-pointer';
+          btnP.className = 'px-3.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider text-stone-300 hover:text-white transition cursor-pointer';
+        }
+      }
+    }
+
+    function initThreeUniverse() {
+      const canvas = document.getElementById('universe-canvas');
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x07080B, 0.032);
+
+      camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 1.4, 14);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Ambient & Directional Warm Champagne Lights
+      const ambient = new THREE.AmbientLight(0xE8DFC8, 0.55);
+      scene.add(ambient);
+
+      const keyLight = new THREE.PointLight(0xFFE7B8, 1.6, 60);
+      keyLight.position.set(6, 10, 10);
+      scene.add(keyLight);
+
+      // 1. Deep Starfield
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 1800;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount * 3; i += 3) {
+        starPos[i] = (Math.random() - 0.5) * 90;
+        starPos[i + 1] = Math.random() * 42 - 4;
+        starPos[i + 2] = (Math.random() - 0.5) * 90 - 15;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({
+        color: 0xF5EFE0,
+        size: 0.14,
+        transparent: true,
+        opacity: 0.85
+      });
+      const starField = new THREE.Points(starGeo, starMat);
+      scene.add(starField);
+
+      // 2. Cosmic Cloud Sea Horizon Plane
+      const seaGeo = new THREE.PlaneGeometry(120, 120, 48, 48);
+      seaGeo.rotateX(-Math.PI / 2);
+      const posAttr = seaGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vz = posAttr.getZ(i);
+        const wave = Math.sin(vx * 0.18) * Math.cos(vz * 0.18) * 0.55;
+        posAttr.setY(i, -2.5 + wave);
+      }
+      seaGeo.computeVertexNormals();
+      const seaMat = new THREE.MeshStandardMaterial({
+        color: 0x161922,
+        emissive: 0x0C0E14,
+        roughness: 0.9,
+        metalness: 0.1,
+        wireframe: false
+      });
+      const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+      scene.add(seaMesh);
+
+      // 3. Hero Particle Morph Cloud ("PORTFOLIO" <-> "LAIBA ANWAR")
+      const particleCount = 3600;
+      morphGeometry = new THREE.BufferGeometry();
+      targetPositions = sampleTextPoints('PORTFOLIO', particleCount);
+      currentPositions = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount * 3; i++) {
+        currentPositions[i] = (Math.random() - 0.5) * 28;
+      }
+      morphGeometry.setAttribute('position', new THREE.BufferAttribute(currentPositions, 3));
+      const morphMat = new THREE.PointsMaterial({
+        color: 0xF4EBD6,
+        size: 0.085,
+        transparent: true,
+        opacity: 0.95
+      });
+      morphParticles = new THREE.Points(morphGeometry, morphMat);
+      scene.add(morphParticles);
+
+      // 4. Chapter 02 Golden Orbital Ring (matches video 0:07)
+      ringGroup = new THREE.Group();
+      const torusGeo = new THREE.TorusGeometry(4.2, 0.025, 16, 120);
+      const torusMat = new THREE.MeshBasicMaterial({ color: 0xE8DFC8, transparent: true, opacity: 0.65 });
+      const ringMesh = new THREE.Mesh(torusGeo, torusMat);
+      ringGroup.add(ringMesh);
+      ringGroup.position.set(0, 1.3, -2);
+      ringGroup.visible = false;
+      scene.add(ringGroup);
+
+      // 5. Chapter 03 Polyhedral Constellation Sphere (matches video 0:17)
+      constellationGroup = new THREE.Group();
+      const icoGeo = new THREE.IcosahedronGeometry(2.6, 1);
+      const wireGeo = new THREE.WireframeGeometry(icoGeo);
+      const wireMat = new THREE.LineBasicMaterial({ color: 0xE8DFC8, transparent: true, opacity: 0.35 });
+      const wireMesh = new THREE.LineSegments(wireGeo, wireMat);
+      constellationGroup.add(wireMesh);
+
+      const nodePoints = new THREE.Points(
+        icoGeo,
+        new THREE.PointsMaterial({ color: 0xFFE8B3, size: 0.16 })
+      );
+      constellationGroup.add(nodePoints);
+      constellationGroup.position.set(3.4, 1.2, 1);
+      constellationGroup.visible = false;
+      scene.add(constellationGroup);
+
+      // 6. Chapter 05 Glowing Journey Tunnel Frames (matches video 0:22)
+      tunnelGroup = new THREE.Group();
+      for (let i = 0; i < 6; i++) {
+        const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(5.5 - i * 0.35, 3.6 - i * 0.2, 0.05));
+        const frameMat = new THREE.LineBasicMaterial({
+          color: 0xE8DFC8,
+          transparent: true,
+          opacity: 0.65 - i * 0.09
+        });
+        const frame = new THREE.LineSegments(frameGeo, frameMat);
+        frame.position.set(2.2, 1.2, -i * 3.5);
+        tunnelGroup.add(frame);
+      }
+      tunnelGroup.visible = false;
+      scene.add(tunnelGroup);
+
+      // 7. Chapter 07 Luminous Cosmic Moon (matches video 0:31)
+      const moonGeo = new THREE.SphereGeometry(2.3, 40, 40);
+      const moonMat = new THREE.MeshStandardMaterial({
+        color: 0xE6DEC8,
+        emissive: 0x262218,
+        roughness: 0.85,
+        metalness: 0.05
+      });
+      moonMesh = new THREE.Mesh(moonGeo, moonMat);
+      moonMesh.position.set(3.8, 2.3, -3);
+      moonMesh.visible = false;
+      scene.add(moonMesh);
+
+      // Auto-morph between PORTFOLIO and LAIBA ANWAR on Hero every 4.5s
+      setInterval(() => {
+        if (currentSceneIndex === 0) {
+          setParticleWord(currentWord === 'PORTFOLIO' ? 'LAIBA ANWAR' : 'PORTFOLIO');
+        }
+      }, 4500);
+
+      // Resize Handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Mouse & Touch Parallax
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+    }
+
+    // Scroll Observer to Sync 3D Objects & Navigation Dots
+    function initScrollSync() {
+      const sections = document.querySelectorAll('.scene-section');
+      const dots = document.querySelectorAll('.nav-dot');
+      const reveals = document.querySelectorAll('.reveal-item');
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute('data-scene'));
+            currentSceneIndex = idx;
+
+            dots.forEach((d, i) => {
+              if (i === idx) {
+                d.classList.add('bg-champagne', 'scale-125');
+                d.classList.remove('bg-white/25');
+              } else {
+                d.classList.remove('bg-champagne', 'scale-125');
+                d.classList.add('bg-white/25');
+              }
+            });
+
+            // Toggle 3D centerpiece elements per chapter
+            if (morphParticles) morphParticles.visible = (idx === 0);
+            if (ringGroup) ringGroup.visible = (idx === 1);
+            if (constellationGroup) constellationGroup.visible = (idx === 2);
+            if (tunnelGroup) tunnelGroup.visible = (idx === 4);
+            if (moonMesh) moonMesh.visible = (idx === 6);
+          }
+        });
+      }, { threshold: 0.42 });
+
+      sections.forEach(sec => observer.observe(sec));
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.15 });
+
+      reveals.forEach(el => revealObserver.observe(el));
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Smooth Camera Parallax
+      camera.position.x += (mouseX * 1.1 - camera.position.x) * 0.04;
+      camera.position.y += (1.4 - mouseY * 0.6 - camera.position.y) * 0.04;
+      camera.lookAt(0, 1.0, 0);
+
+      // Smooth Particle Morphing
+      if (morphParticles && morphParticles.visible && targetPositions) {
+        const pos = morphGeometry.attributes.position.array;
+        for (let i = 0; i < pos.length; i++) {
+          pos[i] += (targetPositions[i] - pos[i]) * 0.065;
+        }
+        morphGeometry.attributes.position.needsUpdate = true;
+      }
+
+      // Rotate Constellation & Ring & Moon
+      if (ringGroup && ringGroup.visible) {
+        ringGroup.rotation.z += 0.002;
+      }
+      if (constellationGroup && constellationGroup.visible) {
+        constellationGroup.rotation.y += 0.004 + mouseX * 0.01;
+        constellationGroup.rotation.x += 0.002 + mouseY * 0.01;
+      }
+      if (moonMesh && moonMesh.visible) {
+        moonMesh.rotation.y += 0.0015;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initThreeUniverse();
+      initScrollSync();
+      animate();
+    };
+  </script>
+</body>
+</html>
